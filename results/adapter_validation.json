@@ -1,0 +1,164 @@
+{
+  "n_samples": 100,
+  "accuracy": 0.89,
+  "per_category": {
+    "attribute": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "support": 9
+    },
+    "emotion": {
+      "precision": 1.0,
+      "recall": 0.9473684210526315,
+      "f1": 0.972972972972973,
+      "tp": 18,
+      "fp": 0,
+      "fn": 1,
+      "support": 19
+    },
+    "generic": {
+      "precision": 0.875,
+      "recall": 0.9655172413793104,
+      "f1": 0.9180327868852458,
+      "tp": 56,
+      "fp": 8,
+      "fn": 2,
+      "support": 58
+    },
+    "knowledge_change": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 2,
+      "fp": 0,
+      "fn": 2,
+      "support": 4
+    },
+    "location_change": {
+      "precision": 0,
+      "recall": 0.0,
+      "f1": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "support": 3
+    },
+    "possession_change": {
+      "precision": 0.8,
+      "recall": 0.5714285714285714,
+      "f1": 0.6666666666666666,
+      "tp": 4,
+      "fp": 1,
+      "fn": 3,
+      "support": 7
+    },
+    "state_change": {
+      "precision": 0.0,
+      "recall": 0,
+      "f1": 0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "support": 0
+    }
+  },
+  "true_distribution": {
+    "generic": 58,
+    "emotion": 19,
+    "knowledge_change": 4,
+    "possession_change": 7,
+    "attribute": 9,
+    "location_change": 3
+  },
+  "auto_distribution": {
+    "generic": 64,
+    "emotion": 18,
+    "knowledge_change": 2,
+    "possession_change": 5,
+    "attribute": 9,
+    "state_change": 2
+  },
+  "misclassifications": [
+    {
+      "event": "PersonX gives the ___ PersonY opportunity",
+      "relation": "xIntent",
+      "target": "feel important",
+      "auto": "generic",
+      "true": "emotion"
+    },
+    {
+      "event": "PersonX spends a penny",
+      "relation": "xNeed",
+      "target": "find a penny",
+      "auto": "generic",
+      "true": "possession_change"
+    },
+    {
+      "event": "PersonX spends a penny",
+      "relation": "xNeed",
+      "target": "find someone who wants a penny",
+      "auto": "generic",
+      "true": "possession_change"
+    },
+    {
+      "event": "PersonX meets PersonY halfway",
+      "relation": "xNeed",
+      "target": "tell Y what they can do for them",
+      "auto": "generic",
+      "true": "knowledge_change"
+    },
+    {
+      "event": "PersonX has a lot of friends",
+      "relation": "xNeed",
+      "target": "go to a big school",
+      "auto": "generic",
+      "true": "location_change"
+    },
+    {
+      "event": "PersonX takes ___ that day",
+      "relation": "xEffect",
+      "target": "Things are easier",
+      "auto": "state_change",
+      "true": "generic"
+    },
+    {
+      "event": "PersonX joins the marching band",
+      "relation": "xWant",
+      "target": "go to rehearsal",
+      "auto": "generic",
+      "true": "location_change"
+    },
+    {
+      "event": "PersonX joins the marching band",
+      "relation": "xNeed",
+      "target": "learn to read music",
+      "auto": "possession_change",
+      "true": "knowledge_change"
+    },
+    {
+      "event": "PersonX just graduated high school",
+      "relation": "xIntent",
+      "target": "go to college",
+      "auto": "generic",
+      "true": "location_change"
+    },
+    {
+      "event": "PersonX runs for PersonX's lives",
+      "relation": "xNeed",
+      "target": "find a way",
+      "auto": "generic",
+      "true": "possession_change"
+    },
+    {
+      "event": "PersonX says hi",
+      "relation": "oEffect",
+      "target": "Person responds with a \"how are you?\" Or a wave",
+      "auto": "state_change",
+      "true": "generic"
+    }
+  ]
+}

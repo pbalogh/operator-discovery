@@ -1,0 +1,165 @@
+{
+  "dataset": "ATOMIC",
+  "n_events": 2000,
+  "discovery_time": 12.38904094696045,
+  "data_profile": {
+    "n_events": 2000,
+    "relations": {
+      "wants": 810,
+      "feels": 714,
+      "is": 710,
+      "state": 542,
+      "needs": 386,
+      "intends": 264,
+      "has": 167,
+      "status": 164,
+      "location": 30,
+      "knows": 23
+    },
+    "adds": {
+      "wants": 405,
+      "feels": 357,
+      "is": 355,
+      "state": 271,
+      "needs": 193,
+      "has": 160,
+      "intends": 132,
+      "status": 82,
+      "knows": 23,
+      "location": 15
+    },
+    "removes": {
+      "wants": 405,
+      "feels": 357,
+      "is": 355,
+      "state": 271,
+      "needs": 193,
+      "intends": 132,
+      "status": 82,
+      "location": 15,
+      "has": 7
+    },
+    "avg_changes_per_event": 1.905
+  },
+  "libraries": {
+    "Seed": {
+      "n_ops": 4,
+      "operators": [
+        "SET",
+        "UNSET",
+        "MOVE_PROP",
+        "CHANGE"
+      ],
+      "mdl": {
+        "library_cost": 84.98255261741208,
+        "program_cost": 71309.28673795344,
+        "unexplained_cost": 0.0,
+        "total": 71394.26929057085,
+        "bits_per_event": 35.69713464528542,
+        "n_explained": 2000,
+        "n_total": 2000,
+        "explained_fraction": 1.0
+      }
+    },
+    "Discovered": {
+      "n_ops": 15,
+      "operators": [
+        "SET",
+        "UNSET",
+        "MOVE_PROP",
+        "CHANGE",
+        "CHANGE_wants",
+        "CHANGE_feels",
+        "CHANGE_is",
+        "CHANGE_state",
+        "CHANGE_needs",
+        "SET_has",
+        "CHANGE_intends",
+        "CHANGE_status",
+        "SET_knows",
+        "CHANGE_location",
+        "UNSET_has"
+      ],
+      "mdl": {
+        "library_cost": 381.1921548943861,
+        "program_cost": 69632.44362865649,
+        "unexplained_cost": 0.0,
+        "total": 70013.63578355087,
+        "bits_per_event": 35.006817891775434,
+        "n_explained": 2000,
+        "n_total": 2000,
+        "explained_fraction": 1.0
+      }
+    },
+    "Schank": {
+      "n_ops": 7,
+      "operators": [
+        "ATRANS",
+        "PTRANS",
+        "PTRANS_FULL",
+        "MTRANS",
+        "MBUILD",
+        "PROPEL",
+        "INGEST"
+      ],
+      "mdl": {
+        "library_cost": 166.26225262318135,
+        "program_cost": 4884.72838217636,
+        "unexplained_cost": 66378.26484461738,
+        "total": 71429.25547941693,
+        "bits_per_event": 35.71462773970846,
+        "n_explained": 198,
+        "n_total": 2000,
+        "explained_fraction": 0.099
+      }
+    }
+  },
+  "operator_usage": {
+    "CHANGE_wants": 405,
+    "CHANGE_feels": 357,
+    "CHANGE_is": 355,
+    "CHANGE_state": 271,
+    "CHANGE_needs": 193,
+    "SET_has": 160,
+    "CHANGE_intends": 132,
+    "CHANGE_status": 82,
+    "SET_knows": 23,
+    "CHANGE_location": 15,
+    "UNSET_has": 7
+  },
+  "operator_relations": {
+    "CHANGE_state": {
+      "state": 542
+    },
+    "CHANGE_intends": {
+      "intends": 264
+    },
+    "CHANGE_feels": {
+      "feels": 714
+    },
+    "CHANGE_wants": {
+      "wants": 810
+    },
+    "SET_has": {
+      "has": 160
+    },
+    "SET_knows": {
+      "knows": 23
+    },
+    "CHANGE_needs": {
+      "needs": 386
+    },
+    "CHANGE_is": {
+      "is": 710
+    },
+    "CHANGE_status": {
+      "status": 164
+    },
+    "CHANGE_location": {
+      "location": 30
+    },
+    "UNSET_has": {
+      "has": 7
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "experiment": "generalization",
+  "n_total": 2000,
+  "n_train": 1600,
+  "n_test": 400,
+  "test_fraction": 0.2,
+  "seed": 42,
+  "discovery_time": 5.763757228851318,
+  "discovered_ops": [
+    "SET",
+    "UNSET",
+    "MOVE_PROP",
+    "CHANGE",
+    "CHANGE_wants",
+    "CHANGE_is",
+    "CHANGE_feels",
+    "CHANGE_state",
+    "CHANGE_needs",
+    "SET_has",
+    "CHANGE_intends",
+    "CHANGE_status",
+    "SET_knows",
+    "CHANGE_location",
+    "UNSET_has"
+  ],
+  "n_discovered": 15,
+  "train": {
+    "Seed": {
+      "total_mdl": 55935.00208615631,
+      "bits_per_event": 34.95937630384769,
+      "coverage": 1.0
+    },
+    "Schank": {
+      "total_mdl": 54977.43228884006,
+      "bits_per_event": 34.360895180525034,
+      "coverage": 0.09125
+    },
+    "Discovered": {
+      "total_mdl": 54906.474057158004,
+      "bits_per_event": 34.31654628572375,
+      "coverage": 1.0
+    }
+  },
+  "test": {
+    "Seed": {
+      "total_mdl": 11847.76610394241,
+      "bits_per_event": 29.619415259856023,
+      "coverage": 1.0
+    },
+    "Schank": {
+      "total_mdl": 11371.197743897474,
+      "bits_per_event": 28.427994359743685,
+      "coverage": 0.13
+    },
+    "Discovered": {
+      "total_mdl": 11773.053097556463,
+      "bits_per_event": 29.43263274389116,
+      "coverage": 1.0
+    }
+  },
+  "generalization_gap": {
+    "Seed": -5.339961043991668,
+    "Schank": -5.932900820781349,
+    "Discovered": -4.8839135418325945
+  },
+  "test_bayes_factors": {
+    "discovered_vs_seed": 74.71300638594585,
+    "discovered_vs_schank": -401.85535365898977
+  },
+  "test_operator_usage": {
+    "SET_has": 41,
+    "SET_knows": 7,
+    "CHANGE_needs": 43,
+    "CHANGE_feels": 77,
+    "CHANGE_is": 68,
+    "CHANGE_state": 52,
+    "CHANGE_wants": 65,
+    "CHANGE_status": 9,
+    "CHANGE_intends": 31,
+    "UNSET_has": 3,
+    "CHANGE_location": 4
+  }
+}
