@@ -1,0 +1,120 @@
+\begin{thebibliography}{19}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Assran et~al.(2023)Assran, Duval, Misra, Bojanowski, Vincent, Rabbat,
+  LeCun, and Ballas]{assran2023ijepa}
+Mahmoud Assran, Quentin Duval, Ishan Misra, Piotr Bojanowski, Pascal Vincent,
+  Michael Rabbat, Yann LeCun, and Nicolas Ballas.
+\newblock Self-supervised learning from images with a joint-embedding
+  predictive architecture.
+\newblock \emph{CVPR}, 2023.
+
+\bibitem[Baker et~al.(1998)Baker, Fillmore, and Lowe]{baker1998}
+Collin~F Baker, Charles~J Fillmore, and John~B Lowe.
+\newblock The berkeley framenet project.
+\newblock In \emph{Proceedings of ACL}, 1998.
+
+\bibitem[Cambria et~al.(2024)]{cambria2024primenet}
+Erik Cambria et~al.
+\newblock Primenet: A framework for commonsense knowledge representation and
+  reasoning based on conceptual primitives.
+\newblock \emph{Cognitive Computation}, 2024.
+
+\bibitem[Dowty(1991)]{dowty1991}
+David Dowty.
+\newblock Thematic proto-roles and argument selection.
+\newblock \emph{Language}, 67\penalty0 (3):\penalty0 547--619, 1991.
+
+\bibitem[Dreyfus(1992)]{dreyfus1992}
+Hubert~L Dreyfus.
+\newblock \emph{What Computers Still Can't Do}.
+\newblock MIT Press, 1992.
+
+\bibitem[Ellis et~al.(2021)Ellis, Wong, Nye, Sabl{\'e}-Meyer, Morales, Hewitt,
+  Cary, Solar-Lezama, and Tenenbaum]{ellis2021dreamcoder}
+Kevin Ellis, Catherine Wong, Maxwell Nye, Mathias Sabl{\'e}-Meyer, Lucas
+  Morales, Luke Hewitt, Luc Cary, Armando Solar-Lezama, and Joshua~B Tenenbaum.
+\newblock Dreamcoder: bootstrapping inductive program synthesis with wake-sleep
+  library learning.
+\newblock \emph{Proceedings of the ACM SIGPLAN Conference on Programming
+  Language Design and Implementation}, 2021.
+
+\bibitem[Goodman et~al.(2014)Goodman, Tenenbaum, and
+  Gerstenberg]{goodman2014concepts}
+Noah~D Goodman, Joshua~B Tenenbaum, and Tobias Gerstenberg.
+\newblock Concepts in a probabilistic language of thought.
+\newblock 2014.
+
+\bibitem[Kosowski et~al.(2025)Kosowski, Chorowski, et~al.]{kosowski2025bdh}
+Adrian Kosowski, Jan Chorowski, et~al.
+\newblock The dragon hatchling: The missing link between the transformer and
+  models of the brain.
+\newblock \emph{arXiv preprint arXiv:2509.26507}, 2025.
+
+\bibitem[LeCun(2022)]{lecun2022path}
+Yann LeCun.
+\newblock A path towards autonomous machine intelligence.
+\newblock \emph{Open Review}, 2022.
+
+\bibitem[Mostafazadeh et~al.(2020)Mostafazadeh, Kalyanpur, Moon, Buchanan,
+  Berkowitz, Biran, and Chu-Carroll]{mostafazadeh2020glucose}
+Nasrin Mostafazadeh, Aditya Kalyanpur, Lori Moon, David Buchanan, Lauren
+  Berkowitz, Or~Biran, and Jennifer Chu-Carroll.
+\newblock Glucose: Generalized and contextualized story explanations.
+\newblock In \emph{Proceedings of EMNLP}, 2020.
+
+\bibitem[Piantadosi et~al.(2016)Piantadosi, Tenenbaum, and
+  Goodman]{piantadosi2016logical}
+Steven~T Piantadosi, Joshua~B Tenenbaum, and Noah~D Goodman.
+\newblock The logical primitives of thought: Empirical foundations for
+  compositional cognitive models.
+\newblock \emph{Psychological Review}, 123\penalty0 (4):\penalty0 392, 2016.
+
+\bibitem[Sap et~al.(2019)Sap, Le~Bras, Allaway, Bhagavatula, Lourie, Rashkin,
+  Roof, Smith, and Choi]{sap2019atomic}
+Maarten Sap, Ronan Le~Bras, Emily Allaway, Chandra Bhagavatula, Nicholas
+  Lourie, Hannah Rashkin, Brendan Roof, Noah~A Smith, and Yejin Choi.
+\newblock Atomic: An atlas of machine commonsense for if-then reasoning.
+\newblock In \emph{Proceedings of AAAI}, 2019.
+
+\bibitem[Schank(1972)]{schank1972}
+Roger~C Schank.
+\newblock Conceptual dependency: A theory of natural language understanding.
+\newblock \emph{Cognitive Psychology}, 3\penalty0 (4):\penalty0 552--631, 1972.
+
+\bibitem[Schank and Abelson(1977)]{schank1977}
+Roger~C Schank and Robert~P Abelson.
+\newblock \emph{Scripts, Plans, Goals, and Understanding}.
+\newblock Lawrence Erlbaum Associates, 1977.
+
+\bibitem[Schuler(2005)]{schuler2005}
+Karin~Kipper Schuler.
+\newblock Verbnet: A broad-coverage, comprehensive verb lexicon.
+\newblock 2005.
+
+\bibitem[Sennrich et~al.(2016)Sennrich, Haddow, and Birch]{sennrich2016bpe}
+Rico Sennrich, Barry Haddow, and Alexandra Birch.
+\newblock Neural machine translation of rare words with subword units.
+\newblock In \emph{Proceedings of ACL}, 2016.
+
+\bibitem[Tenenbaum et~al.(2011)Tenenbaum, Kemp, Griffiths, and
+  Goodman]{tenenbaum2011grow}
+Joshua~B Tenenbaum, Charles Kemp, Thomas~L Griffiths, and Noah~D Goodman.
+\newblock How to grow a mind: Statistics, structure, and abstraction.
+\newblock \emph{Science}, 331:\penalty0 1279--1285, 2011.
+
+\bibitem[Wierzbicka(1996)]{wierzbicka1996}
+Anna Wierzbicka.
+\newblock Semantics: Primes and universals.
+\newblock 1996.
+
+\bibitem[Wilensky(1983)]{wilensky1983}
+Robert Wilensky.
+\newblock \emph{Planning and Understanding}.
+\newblock Addison-Wesley, 1983.
+
+\end{thebibliography}

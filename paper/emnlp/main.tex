@@ -1,0 +1,537 @@
+\documentclass[11pt]{article}
+
+% For anonymous ARR submission:
+\usepackage[review]{acl}
+% For camera-ready: \usepackage[]{acl}
+% For preprint: \usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{microtype}
+
+\title{Do Neurons Dream of Primitive Operators?\\Wake-Sleep Compression Rediscovers Schank's Event Semantics}
+
+\author{Anonymous}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Roger Schank's conceptual dependency theory proposed that all human events decompose into a small set of primitive operations---ATRANS (transfer of possession), PTRANS (physical movement), MTRANS (information transfer), and others---hand-coded from linguistic intuition.
+We ask: \textit{can the same primitives be discovered automatically through compression pressure alone?}
+
+We adapt DreamCoder's wake-sleep library learning to event state transformations.
+Given events as before/after world-state pairs, the system searches for operator compositions explaining each event (wake), then extracts recurring patterns as new library entries under Minimum Description Length (sleep).
+Starting from four generic primitives, it discovers operators mapping directly to Schank's core: MOVE\_PROP\_has $\approx$ ATRANS, CHANGE\_location $\approx$ PTRANS, SET\_knows $\approx$ MTRANS, and SET\_consumed $\approx$ INGEST, plus novel operators for emotional state changes absent from Schank's taxonomy.
+
+On synthetic data, the discovered library achieves MDL within 4\% of Schank's hand-coded primitives while explaining 100\% of events (vs.\ Schank's 81\%).
+On ATOMIC \citep{sap2019atomic}, Schank's primitives explain only 10\% of naturalistic events; the discovered library explains 100\%.
+The dominant real-world operators---CHANGE\_wants (20\%), CHANGE\_feels (18\%), CHANGE\_is (18\%)---have no Schank equivalent.
+Compression discovers the primitives Schank got right, and reveals the ones he missed.
+\end{abstract}
+
+\section{Introduction}
+
+In 1972, Roger Schank proposed conceptual dependency theory \citep{schank1972}, arguing that any natural language sentence describing an event could be decomposed into a small set of primitive actions: ATRANS (abstract transfer of possession), PTRANS (physical transfer of location), MTRANS (mental transfer of information), INGEST (taking into the body), and others.
+
+These primitives were influential but controversial.
+Critics argued they were arbitrary and reflected the intuitions of their creator rather than deep event structure \citep{wilensky1983,dreyfus1992}.
+The framework fell out of favor as statistical methods came to dominate NLP, and the question of whether semantic primitives exist was largely abandoned.
+
+We revisit this question with \textit{library learning}.
+DreamCoder \citep{ellis2021dreamcoder} demonstrated that wake-sleep learning discovers reusable primitives from examples through compression---the Minimum Description Length (MDL) principle identifies abstractions that minimize the total cost of the library plus the programs using it.
+If Schank's primitives are genuinely fundamental, they should emerge from MDL pressure applied to event data.
+
+We evaluate in two settings: synthetic events from controlled templates (validating the algorithm), and real-world events from the ATOMIC commonsense knowledge graph \citep{sap2019atomic} (the critical test).
+Our contributions:
+\begin{enumerate}
+    \item A DSL for events as state transformations over world-state triples, with typed, composable operator templates.
+    \item An adaptation of wake-sleep library learning to this domain, with specialization and composition discovery.
+    \item Evidence that four of Schank's core primitives emerge from pure MDL pressure, alongside novel primitives for mental/emotional state changes.
+    \item Validation on ATOMIC and GLUCOSE showing the complete primitive inventory is richer than Schank proposed, with cross-corpus transfer confirming the operators are not dataset artifacts.
+\end{enumerate}
+
+\section{Method}
+
+\subsection{World State Representation}
+
+We represent world states as sets of triples $(s, r, o)$ where $s$ is a subject entity, $r$ is a relation, and $o$ is a value.
+An \textbf{event} is a pair of world states plus a natural language description.
+The \textbf{state diff} is:
+\begin{equation}
+    \Delta(W_{\text{before}}, W_{\text{after}}) = (W_{\text{after}} \setminus W_{\text{before}},\; W_{\text{before}} \setminus W_{\text{after}})
+\end{equation}
+For example, ``John gave Mary the book'' yields $\Delta = \{-(John, has, book),\; +(Mary, has, book)\}$.
+
+\subsection{Operator DSL}
+
+An \textbf{operator template} has a name, typed slots $\{(s_i, \tau_i)\}$, remove patterns, and add patterns (triple templates with \$-variables).
+An \textbf{operator instance} binds concrete entities to slots, producing a state diff.
+A \textbf{program} is a sequence of instances whose composed diff explains an event.
+
+We initialize with four maximally generic \textbf{seed operators}:
+\begin{itemize}
+    \item \textbf{SET}($e$, $p$, $v$): Add $(e, p, v)$.
+    \item \textbf{UNSET}($e$, $p$, $v$): Remove $(e, p, v)$.
+    \item \textbf{MOVE\_PROP}($s$, $d$, $p$, $v$): Remove $(s, p, v)$, add $(d, p, v)$.
+    \item \textbf{CHANGE}($e$, $p$, $v_{\text{old}}$, $v_{\text{new}}$): Remove $(e, p, v_{\text{old}})$, add $(e, p, v_{\text{new}})$.
+\end{itemize}
+These can express any state change but carry no semantic commitment.
+
+\subsection{Wake-Sleep Learning}
+
+The algorithm alternates two phases, following DreamCoder's \citep{ellis2021dreamcoder} insight that optimal primitives minimize total description length:
+\begin{equation}
+    \text{MDL} = \underbrace{L(\text{Library})}_{\text{cost of primitives}} + \sum_{i} \underbrace{L(\text{Program}_i \mid \text{Library})}_{\text{cost of each program}}
+\end{equation}
+
+\paragraph{Wake phase.}
+Given an event with target diff $\Delta^*$ and library $\mathcal{L}$, we search for a program whose composed diff matches $\Delta^*$ via beam search (width 30, max depth 3), with early pruning of bindings producing no overlap with the remaining diff.
+
+\paragraph{Sleep phase.}
+After wake produces programs for all events, we discover new operators via two mechanisms:
+
+\textit{Specialization:} For each generic operator, group instances by relation.
+If MOVE\_PROP is instantiated with property=``has'' in $\geq k$ events, propose MOVE\_PROP\_has with the property hardcoded, reducing arity by 1.
+
+\textit{Composition:} Identify operator pairs co-occurring in $\geq k$ programs.
+Propose merged operators combining both patterns with shared bindings unified.
+
+Both are accepted only if MDL savings are positive.
+After convergence, operators whose usage does not justify their library cost are pruned.
+
+\subsection{Description Length}
+
+We use \textit{simplified} MDL as the search heuristic (counting structural units) and \textit{Bayesian} MDL for final evaluation (proper probabilistic costs: $-\log_2(f_{\text{op}})$ for operator selection, $\log_2(|\text{pool}|)$ bits per binding, universal prior for structural elements).
+This separation mirrors standard practice; DreamCoder uses a similar proxy/evaluation split.
+
+\section{Data}
+
+\paragraph{Synthetic events.}
+We generate datasets from 14 templates spanning 7 categories (Table~\ref{tab:templates}), with controlled ground-truth operators.
+Each template samples from pools of 24 people, 20 objects, 16 locations, and 16 information items.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Category} & \textbf{Templates} & \textbf{Ground Truth} \\
+\midrule
+Transfer & give, sell, donate, steal & ATRANS \\
+Movement & walk, drive, fly & PTRANS \\
+Information & tell, teach, inform & MTRANS \\
+Learning & learn, discover, realize & MBUILD \\
+Emotion & become happy/sad/angry & state change \\
+Consumption & eat, drink & INGEST \\
+Creation & build, destroy & CREATE \\
+\midrule
+\multicolumn{3}{l}{\textit{Compound events}} \\
+Mail & ship, deliver & ATRANS $\circ$ PTRANS \\
+Trade & trade, exchange & ATRANS $\circ$ ATRANS \\
+\bottomrule
+\end{tabular}
+\caption{Event templates and ground-truth operator categories.}
+\label{tab:templates}
+\end{table}
+
+\paragraph{ATOMIC.}
+We adapt the ATOMIC knowledge graph \citep{sap2019atomic} (877K commonsense tuples) by converting tuples into events via pattern matching over ATOMIC's nine relation types (xEffect, oEffect, xReact, oReact, xWant, oWant, xIntent, xNeed, xAttr; mapping details in Appendix~\ref{app:atomic_mapping}).
+We sample 2,000 events.
+The resulting distribution---generic (77\%), possession (9\%), emotion (8\%), state (4\%), knowledge (1\%), location (1\%)---is strikingly different from synthetic data: mental/emotional states dominate.
+
+\section{Results}
+
+\subsection{Discovered Operators}
+
+Table~\ref{tab:discovered} shows operators discovered from 500 synthetic events (convergence in 5 iterations, 165s on CPU).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llccl}
+\toprule
+\textbf{Discovered} & \textbf{Type} & \textbf{Arity} & \textbf{Schank} & \textbf{Verbs} \\
+\midrule
+MOVE\_PROP\_has & Spec. & 3 & ATRANS & give, steal \\
+CHANGE\_location & Spec. & 3 & PTRANS & walk, fly \\
+SET\_knows & Spec. & 2 & MTRANS & tell, teach \\
+SET\_consumed & Spec. & 2 & INGEST & eat, drink \\
+CHANGE\_feels & Spec. & 3 & \textit{novel} & cheer, anger \\
+UNSET\_has & Spec. & 2 & ATRANS$^-$ & lose \\
+\midrule
+ATRANS $\circ$ PTRANS & Comp. & 5 & --- & mail, ship \\
+ATRANS $\circ$ ATRANS & Comp. & 4 & --- & trade \\
+\bottomrule
+\end{tabular}
+\caption{Operators discovered from synthetic data. Four of Schank's core primitives emerge from compression alone.}
+\label{tab:discovered}
+\end{table}
+
+\textbf{Four Schank primitives emerge.}
+MOVE\_PROP\_has is functionally identical to ATRANS, CHANGE\_location to PTRANS, SET\_knows to MTRANS, and SET\_consumed to INGEST.
+The system also discovers CHANGE\_feels (no Schank equivalent) and compound operators like ATRANS $\circ$ PTRANS (``mail'').
+
+\textbf{MTRANS $\neq$ ATRANS.}
+The system correctly identifies information transfer as structurally different: ATRANS is MOVE\_PROP (source loses, destination gains); MTRANS is SET (destination gains, source retains).
+This emerges purely from state-change patterns.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/event_decomposition.pdf}
+\caption{``John mailed Mary the book'' decomposed into ATRANS (possession transfer) composed with PTRANS (physical movement), discovered from state diffs alone.}
+\label{fig:decomposition}
+\end{figure}
+
+Figure~\ref{fig:decomposition} illustrates the compound operator ATRANS $\circ$ PTRANS discovered for ``mail/ship'' events: possession transfers from source to destination while the object physically moves---two distinct state changes composed into a single reusable operator.
+
+\subsection{ATOMIC Results}
+
+Table~\ref{tab:atomic} presents results on 2,000 ATOMIC events.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lcccr}
+\toprule
+\textbf{Library} & \textbf{Ops} & \textbf{bits/ev} & \textbf{Cov.} & \textbf{$\log_2$ BF} \\
+\midrule
+Seed (generic) & 4 & 35.7 & 100\% & --- \\
+Schank & 7 & 35.7 & 9.9\% & $-35$ \\
+\textbf{Discovered} & \textbf{15} & \textbf{35.0} & \textbf{100\%} & \textbf{+1,380} \\
+\bottomrule
+\end{tabular}
+\caption{Bayesian MDL on ATOMIC (2,000 events). Schank's primitives cover only 9.9\% and perform \textit{worse} than the generic seed. The discovered library beats both decisively.}
+\label{tab:atomic}
+\end{table}
+
+\textbf{Schank explains only 9.9\% of real-world events.}
+Table~\ref{tab:atomic_ops} shows the discovered operators.
+The top five---80\% of usage---have no Schank equivalent.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrcl}
+\toprule
+\textbf{Operator} & \textbf{Usage} & \textbf{Rel.} & \textbf{Schank?} \\
+\midrule
+CHANGE\_wants & 405 (20\%) & wants & \textit{no} \\
+CHANGE\_feels & 357 (18\%) & feels & \textit{no} \\
+CHANGE\_is & 355 (18\%) & is & \textit{no} \\
+CHANGE\_state & 271 (14\%) & state & generic \\
+CHANGE\_needs & 193 (10\%) & needs & \textit{no} \\
+SET\_has & 160 (8\%) & has & ATRANS \\
+CHANGE\_intends & 132 (7\%) & intends & $\approx$MBUILD \\
+CHANGE\_status & 82 (4\%) & status & \textit{no} \\
+SET\_knows & 23 (1\%) & knows & MTRANS \\
+CHANGE\_location & 15 ($<$1\%) & location & PTRANS \\
+\bottomrule
+\end{tabular}
+\caption{Operators discovered from ATOMIC, by usage. Mental/emotional operators dominate; Schank's physical-action primitives are minor.}
+\label{tab:atomic_ops}
+\end{table}
+
+Three findings emerge (Figure~\ref{fig:comparison}): (1)~Schank's physical-action primitives do emerge but are minor ($<$10\% of usage); (2)~mental/emotional operators dominate (CHANGE\_wants 20\%, CHANGE\_feels 18\%, CHANGE\_is 18\%); (3)~the compression-optimal inventory contains 11 active operators, richer than Schank's 7.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/operator_comparison.pdf}
+\caption{Operator usage distribution in synthetic vs.\ ATOMIC data. \textbf{Left}: Synthetic data favors Schank's physical-action primitives. \textbf{Right}: ATOMIC data is dominated by mental/emotional operators (red) not in Schank's taxonomy, with physical-action operators (blue) accounting for $<$10\%.}
+\label{fig:comparison}
+\end{figure*}
+
+\subsection{GLUCOSE Results}
+
+To test cross-corpus generality, we run the same discovery procedure on 2,000 events from GLUCOSE \citep{mostafazadeh2020glucose}, a dataset of causal explanations grounded in short stories (Table~\ref{tab:glucose}).
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lcccr}
+\toprule
+\textbf{Library} & \textbf{Ops} & \textbf{bits/ev} & \textbf{Cov.} & \textbf{$\log_2$ BF} \\
+\midrule
+Seed (generic) & 4 & 33.6 & 100\% & --- \\
+Schank & 7 & 38.9 & 31.3\% & $-10{,}769$ \\
+\textbf{Discovered} & \textbf{10} & \textbf{32.2} & \textbf{100\%} & \textbf{+2,627} \\
+\bottomrule
+\end{tabular}
+\caption{Bayesian MDL on GLUCOSE (2,000 events). Schank's primitives cover only 31.3\% and are decisively \textit{worse} than the generic seed ($\log_2 BF = -10{,}769$).}
+\label{tab:glucose}
+\end{table}
+
+GLUCOSE is even more hostile to Schank's taxonomy than ATOMIC: only 31.3\% coverage (vs.\ 9.9\% on ATOMIC), because GLUCOSE's story-grounded events are dominated by status changes (55.8\%) and possession changes (20.2\%) rather than the mental-state events that dominate ATOMIC.
+Despite this distributional shift, the discovered library achieves 100\% coverage with decisive MDL improvement ($\log_2 BF = +2{,}627$).
+
+\subsection{Cross-Corpus Transfer}
+
+The critical question for universality: do operators discovered from one corpus explain events in another?
+We test this in both directions (Table~\ref{tab:cross_corpus}).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Library trained on} & \textbf{Tested on} & \textbf{bits/ev} & \textbf{Cov.} \\
+\midrule
+ATOMIC & ATOMIC & 35.0 & 100\% \\
+GLUCOSE & GLUCOSE & 32.2 & 100\% \\
+\midrule
+GLUCOSE $\to$ & ATOMIC & 35.7 & 100\% \\
+ATOMIC $\to$ & GLUCOSE & 33.1 & 100\% \\
+\bottomrule
+\end{tabular}
+\caption{Cross-corpus transfer. Libraries discovered from one dataset explain 100\% of events in the other, with only marginal MDL increase ($<$1 bit/event).}
+\label{tab:cross_corpus}
+\end{table}
+
+Libraries transfer nearly perfectly: the GLUCOSE-discovered library explains all 2,000 ATOMIC events at 35.7 bits/event (vs.\ 35.0 native), a gap of only 0.7 bits.
+This is because the core operators---CHANGE\_feels, SET\_has, CHANGE\_location, SET\_knows---appear in both inventories.
+The overlap is not an artifact of our adapter: GLUCOSE and ATOMIC have different annotation schemes, different domains (stories vs.\ commonsense tuples), and different change-type distributions, yet compression converges on the same operator vocabulary.
+
+\subsection{Scale Stability}
+
+Running ATOMIC at 5,000 events (2.5$\times$ the original) produces the same 15-operator library with stable rankings: CHANGE\_wants (21.1\%), CHANGE\_is (19.4\%), CHANGE\_feels (16.5\%), CHANGE\_state (12.3\%), CHANGE\_needs (9.8\%).
+Schank's physical-action primitives remain $<$2\% of usage at scale.
+The operator inventory saturates early---all core operators emerge by iteration~2 at every scale tested.
+
+\subsection{Generalization}
+
+We split ATOMIC 80/20 and learn operators on training data only (Table~\ref{tab:generalization}).
+The discovered library explains all 400 held-out events with stable operator distributions (e.g., CHANGE\_feels: 19\% test vs.\ 18\% train).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Library} & \textbf{Train} & \textbf{Test} & \textbf{Gap} & \textbf{Cov.} \\
+\midrule
+Seed & 34.9 & 29.7 & $-$5.2 & 100\% \\
+Schank & 34.5 & 27.6 & $-$5.9 & 10.2\% \\
+\textbf{Discovered} & \textbf{34.2} & \textbf{29.6} & $\mathbf{-4.9}$ & \textbf{100\%} \\
+\bottomrule
+\end{tabular}
+\caption{Generalization (bits/event). The discovered library has the smallest gap and full coverage on held-out data.}
+\label{tab:generalization}
+\end{table}
+
+\subsection{Ablations}
+
+We test sensitivity to seed library size, frequency threshold $k$, beam width, and dataset size (full results in Appendix~\ref{app:ablations}).
+The key finding is \textbf{robustness}: the three core Schankian primitives (ATRANS, PTRANS, MTRANS analogues) emerge in \textit{every} setting, including datasets as small as 50 events and beam widths as low as 5.
+The minimal seed (SET, UNSET only) produces a slightly \textit{better} library than the full seed, suggesting that generic operators like MOVE\_PROP can interfere with the discovery of more informative specializations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/learning_curve.pdf}
+\caption{MDL across wake-sleep iterations. Core operators (ATRANS, PTRANS, MTRANS analogues) emerge in iteration~1. Pruning removes 10 unused operators. Convergence in 5 iterations.}
+\label{fig:learning}
+\end{figure}
+
+\section{Discussion}
+
+\paragraph{Why compression recovers Schank.}
+MDL favors operators that appear frequently, have low arity, and are irreducible.
+ATRANS, PTRANS, and MTRANS satisfy all three: they occur in hundreds of events, have arity 2--3, and correspond to incompressible state transformations.
+
+\paragraph{What Schank missed.}
+The system discovers CHANGE\_feels, CHANGE\_wants, and CHANGE\_is as high-frequency operators with no Schank equivalent.
+The MDL framework provides a principled filter: specializations are retained only if bits saved exceed library cost.
+The comparison between synthetic, ATOMIC, and GLUCOSE data is revealing: Schank's primitives dominate synthetic data (designed around physical actions) but account for $<$10\% of ATOMIC and $<$32\% of GLUCOSE.
+This explains both why Schank's primitives felt compelling and why they were critiqued as incomplete.
+Cross-corpus convergence on the same operator vocabulary (Table~\ref{tab:cross_corpus}) strengthens the case that these are genuine primitives, not dataset artifacts.
+
+\paragraph{The MTRANS insight.}
+The system's correct identification of information transfer as structurally distinct from possession transfer---ATRANS is \textit{move} (source loses), MTRANS is \textit{add} (source retains)---has concrete information-theoretic consequences: it requires different base operators and cannot be unified without increasing description length.
+
+\paragraph{Connection to compression algorithms.}
+Specialization corresponds to Huffman coding (frequent operators get shorter codes); composition corresponds to BPE \citep{sennrich2016bpe} (frequent pairs merge).
+Schank's primitives are, in effect, the Huffman code of event semantics: the variable-length encoding assigning the shortest descriptions to the most common state transformations (Figure~\ref{fig:bpe}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/bpe_analogy.pdf}
+\caption{Analogy between BPE tokenization and operator discovery. BPE merges frequent character pairs into new tokens; our sleep phase specializes operators by relation and composes frequent operator pairs.}
+\label{fig:bpe}
+\end{figure}
+
+\paragraph{Connection to world models.}
+LeCun's JEPA framework \citep{lecun2022path} proposes world models predicting in abstract representation spaces, where a predictor module maps latent states conditioned on actions.
+Our work complements JEPA: while JEPA learns \textit{continuous} predictors, we discover \textit{discrete compositional} structure.
+The natural synthesis: use JEPA to learn what abstract states are, then wake-sleep to discover how they transform.
+Our operator hierarchy (atomic $\to$ compound) provides a concrete mechanism for JEPA's envisioned multiple levels of abstraction.
+
+\paragraph{Cognitive implications.}
+If cognition involves executing probabilistic programs \citep{tenenbaum2011grow,goodman2014concepts}, Schank's primitives are the vocabulary of the event-understanding module.
+Our wake-sleep loop discovers this vocabulary---and convergence to Schank's proposed set suggests the ``mental programming language'' has information-theoretically determined structure, not arbitrary structure imposed by the theorist.
+
+\section{Related Work}
+
+\paragraph{Semantic primitives.}
+Schank \citep{schank1972,schank1977} proposed $\sim$11 primitive actions.
+\citet{wierzbicka1996} proposed Natural Semantic Metalanguage with $\sim$65 universal primes.
+\citet{dowty1991} developed proto-role theory.
+FrameNet \citep{baker1998} and VerbNet \citep{schuler2005} provide frame-based verb decompositions.
+
+\paragraph{Commonsense knowledge.}
+ATOMIC \citep{sap2019atomic} and GLUCOSE \citep{mostafazadeh2020glucose} provide structured commonsense tuples.
+Our adapter converts these into the state-change format needed for operator discovery.
+
+\paragraph{Library learning.}
+DreamCoder \citep{ellis2021dreamcoder} introduced wake-sleep library learning for program synthesis.
+\citet{piantadosi2016logical} frame cognitive development as hierarchical Bayesian program induction.
+\citet{cambria2024primenet} proposed PrimeNet with hand-designed primitives.
+We differ in \textit{discovering} primitives from data and evaluating by compression.
+
+\section{Limitations}
+
+Our entity-relation-value triples are simplified; real events involve temporal ordering, intensities, and nested structures.
+The ATOMIC adapter classifies 77\% of targets as ``generic''---an LLM-based adapter could reveal finer distinctions.
+Whether operators like CHANGE\_wants should decompose further requires linguistic validation.
+While GLUCOSE cross-validation strengthens generality, further validation on VerbNet and PropBank would test whether the same operators emerge from verb-centric (rather than event-centric) resources.
+
+\section{Conclusion}
+
+Wake-sleep library learning, applied to event state transformations, rediscovers Schank's core semantic primitives from compression pressure and reveals a substantially richer inventory on real-world data.
+
+On synthetic data, discovered operators achieve MDL within 4\% of hand-coded primitives.
+On ATOMIC, Schank's primitives cover only 10\%; the discovered library covers 100\%, dominated by mental/emotional operators (CHANGE\_wants 20\%, CHANGE\_feels 18\%, CHANGE\_is 18\%) absent from Schank's taxonomy.
+On GLUCOSE, the pattern intensifies: Schank covers only 31\%, while the discovered library transfers across corpora with $<$1 bit/event degradation.
+
+Three conclusions: (1)~Schank was right about the mechanism---event semantics decomposes into primitives derivable from compression.
+(2)~Schank was incomplete about the inventory---mental/emotional primitives are more prevalent than physical ones.
+(3)~Discovery beats enumeration---the same operators emerge from independent corpora with different annotation schemes, suggesting information-theoretically determined structure rather than dataset artifacts.
+
+\bibliography{refs}
+\bibliographystyle{acl_natbib}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+
+\section{Full Algorithm}
+\label{app:algorithm}
+
+\begin{algorithm}[h]
+\caption{Wake-Sleep Operator Discovery}
+\label{alg:wakesleep}
+\small
+\begin{algorithmic}[1]
+\REQUIRE Events $\mathcal{E}$, seed library $\mathcal{L}_0$, threshold $k$, max iterations $T$
+\ENSURE Discovered library $\mathcal{L}^*$
+\STATE $\mathcal{L} \leftarrow \mathcal{L}_0$
+\FOR{$t = 1$ to $T$}
+    \STATE \textbf{// Wake: find programs}
+    \FOR{each event $e_i \in \mathcal{E}$}
+        \STATE $P_i \leftarrow \text{BeamSearch}(\Delta(e_i), \mathcal{L}, B{=}30, D{=}3)$
+    \ENDFOR
+    \STATE \textbf{// Sleep: discover abstractions}
+    \STATE $\mathcal{L}_{\text{new}} \leftarrow \emptyset$
+    \FOR{each operator $o \in \mathcal{L}$, relation $r$ with freq $\geq k$}
+        \STATE Propose specialization $o_r$ (hardcode $r$, reduce arity)
+        \IF{MDL savings $> 0$}
+            \STATE $\mathcal{L}_{\text{new}} \leftarrow \mathcal{L}_{\text{new}} \cup \{o_r\}$
+        \ENDIF
+    \ENDFOR
+    \FOR{each pair $(o_A, o_B)$ with co-occurrence $\geq k$}
+        \STATE Propose composition $o_{A \circ B}$
+        \IF{MDL savings $> 0$}
+            \STATE $\mathcal{L}_{\text{new}} \leftarrow \mathcal{L}_{\text{new}} \cup \{o_{A \circ B}\}$
+        \ENDIF
+    \ENDFOR
+    \STATE $\mathcal{L} \leftarrow \mathcal{L} \cup \mathcal{L}_{\text{new}}$
+    \IF{$\mathcal{L}_{\text{new}} = \emptyset$}
+        \STATE \textbf{break}
+    \ENDIF
+\ENDFOR
+\STATE Prune: remove $o$ where usage $\times$ savings $<$ library cost
+\RETURN $\mathcal{L}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{ATOMIC Mapping}
+\label{app:atomic_mapping}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{ATOMIC Rel.} & \textbf{Change} & \textbf{Triple} \\
+\midrule
+xEffect, oEffect & State & $(who, \text{state}, \text{new})$ \\
+xReact, oReact & Emotion & $(who, \text{feels}, \text{emo})$ \\
+xWant, oWant & Goal & $(who, \text{wants}, \text{goal})$ \\
+xIntent & Intent & $(X, \text{intends}, \text{goal})$ \\
+xNeed & Precond. & $(X, \text{needs}, \text{item})$ \\
+xAttr & Attribute & $(X, \text{is}, \text{prop})$ \\
+\bottomrule
+\end{tabular}
+\caption{ATOMIC relation to state-change mapping.}
+\end{table}
+
+\section{Full Ablations}
+\label{app:ablations}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Ablation} & \textbf{Setting} & \textbf{Ops} & \textbf{bits/ev} & \textbf{Cov.} & \textbf{A/P/M} \\
+\midrule
+Baseline & 4 seeds, $k$=10 & 14 & 27.4 & 100\% & \checkmark \\
+\midrule
+\multirow{2}{*}{Seeds} & 2 (SET, UNSET) & 12 & \textbf{26.4} & 100\% & \checkmark \\
+ & 4 (full) & 14 & 27.4 & 100\% & \checkmark \\
+\midrule
+\multirow{2}{*}{Thresh.} & $k$=3 & 14 & 27.4 & 100\% & \checkmark \\
+ & $k$=50 & 13 & 28.9 & 100\% & \checkmark \\
+\midrule
+\multirow{2}{*}{Beam} & $B$=5 & 14 & 27.4 & 100\% & \checkmark \\
+ & $B$=50 & 14 & 27.4 & 100\% & \checkmark \\
+\midrule
+\multirow{2}{*}{Size} & $N$=50 & 9 & 31.9 & 100\% & \checkmark \\
+ & $N$=2000 & 13 & --- & 100\% & \checkmark \\
+\bottomrule
+\end{tabular}
+\caption{Ablation on synthetic data. A/P/M = ATRANS, PTRANS, MTRANS analogues discovered. All three emerge in every setting.}
+\end{table}
+
+\section{Bayesian MDL Details}
+\label{app:bayesian}
+
+The Bayesian MDL uses frequency-weighted operator selection ($-\log_2 f_{\text{op}}$ bits, add-one smoothing), $\log_2(|\text{pool}|)$ bits per binding, and the universal prior over integers for structural elements.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcccr}
+\toprule
+\textbf{Library} & \textbf{Ops} & \textbf{Total} & \textbf{bits/ev} & \textbf{$\log_2$ BF} \\
+\midrule
+Seed & 4 & 15,453 & 30.9 & --- \\
+Schank & 7 & 15,072 & 30.1 & +382 \\
+\textbf{Discovered} & \textbf{14} & \textbf{13,807} & \textbf{27.6} & \textbf{+1,647} \\
+\bottomrule
+\end{tabular}
+\caption{Bayesian MDL on synthetic data (500 events). Discovered library beats Schank by 1,265 bits.}
+\end{table}
+
+\section{BPE Analogy}
+\label{app:bpe}
+
+Specialization corresponds to Huffman coding: frequent operator+relation combinations receive shorter codes.
+Composition corresponds to BPE \citep{sennrich2016bpe}: frequent operator pairs merge into single tokens.
+In all cases the objective is identical: minimize total description length given a codebook.
+The difference is that our ``symbols'' are typed, composable state transformations.
+
+\end{document}

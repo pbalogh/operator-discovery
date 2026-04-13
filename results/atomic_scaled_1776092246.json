@@ -1,0 +1,39 @@
+{
+  "timestamp": 1776092246.4367309,
+  "dataset": "ATOMIC_scaled",
+  "n_events": 5000,
+  "discovery_time_s": 15.339541912078857,
+  "libraries": {
+    "Seed": {
+      "operators": 4,
+      "bits_per_event": 39.12814929490603,
+      "coverage": 1.0,
+      "total_bits": 195640.74647453017
+    },
+    "Schank": {
+      "operators": 7,
+      "bits_per_event": 40.26234647057674,
+      "coverage": 0.0958,
+      "total_bits": 201311.7323528837
+    },
+    "Discovered": {
+      "operators": 15,
+      "bits_per_event": 38.356365445687366,
+      "coverage": 1.0,
+      "total_bits": 191781.82722843683
+    }
+  },
+  "operator_usage": {
+    "CHANGE_wants": 1057,
+    "CHANGE_is": 969,
+    "CHANGE_feels": 823,
+    "CHANGE_state": 617,
+    "CHANGE_needs": 492,
+    "SET_has": 383,
+    "CHANGE_intends": 328,
+    "CHANGE_status": 214,
+    "SET_knows": 55,
+    "CHANGE_location": 41,
+    "UNSET_has": 21
+  }
+}

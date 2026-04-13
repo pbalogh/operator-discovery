@@ -1,0 +1,66 @@
+{
+  "timestamp": 1776092201.805661,
+  "dataset": "GLUCOSE",
+  "n_events": 2000,
+  "discovery_time_s": 3.16233491897583,
+  "libraries": {
+    "Seed (generic)": {
+      "operators": 4,
+      "total_bits": 67113.78329950715,
+      "bits_per_event": 33.556891649753574,
+      "coverage": 1.0
+    },
+    "Schank (hand-coded)": {
+      "operators": 7,
+      "total_bits": 77882.90735570213,
+      "bits_per_event": 38.941453677851065,
+      "coverage": 0.313,
+      "log2_bf_vs_seed": -10769.124056194982
+    },
+    "Discovered": {
+      "operators": 10,
+      "total_bits": 64486.563734592455,
+      "bits_per_event": 32.243281867296226,
+      "coverage": 1.0,
+      "log2_bf_vs_seed": 2627.219564914696
+    },
+    "cross_corpus": {
+      "glucose_lib_on_atomic": {
+        "coverage": 1.0,
+        "bits_per_event": 35.682196821195895
+      }
+    }
+  },
+  "operator_usage": {
+    "CHANGE_status": 1116,
+    "SET_has": 405,
+    "CHANGE_feels": 228,
+    "CHANGE_location": 153,
+    "SET_knows": 68,
+    "UNSET_has": 30
+  },
+  "data_profile": {
+    "n_events": 2000,
+    "relations": {
+      "status": 2232,
+      "feels": 456,
+      "has": 435,
+      "location": 306,
+      "knows": 68
+    },
+    "adds": {
+      "status": 1116,
+      "has": 405,
+      "feels": 228,
+      "location": 153,
+      "knows": 68
+    },
+    "removes": {
+      "status": 1116,
+      "feels": 228,
+      "location": 153,
+      "has": 30
+    },
+    "avg_changes_per_event": 1.7485
+  }
+}
